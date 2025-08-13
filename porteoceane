@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning hebdomadaire - Communication</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+        
+        .header .subtitle {
+            margin-top: 10px;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .planning {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .day-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .day-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 60px;
+            opacity: 0.1;
+            background-size: contain;
+        }
+        
+        .lundi { border-left-color: #e74c3c; }
+        .mardi { border-left-color: #f39c12; }
+        .mercredi { border-left-color: #27ae60; }
+        .jeudi { border-left-color: #9b59b6; }
+        .vendredi { border-left-color: #3498db; }
+        
+        .day-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .hours {
+            background: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 700;
+        }
+        
+        .mission {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+        
+        .mission:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+        
+        .mission-time {
+            background: #ecf0f1;
+            color: #34495e;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-right: 12px;
+            min-width: 35px;
+            text-align: center;
+        }
+        
+        .mission-text {
+            flex: 1;
+            color: #2c3e50;
+            font-size: 0.95em;
+            line-height: 1.3;
+        }
+        
+        .priority-high { border-left: 3px solid #e74c3c; }
+        .priority-medium { border-left: 3px solid #f39c12; }
+        .priority-normal { border-left: 3px solid #27ae60; }
+        
+        .summary {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #95a5a6;
+        }
+        
+        .close:hover {
+            color: #e74c3c;
+        }
+        
+        .filter-active {
+            background: #e74c3c !important;
+        }
+        
+        .export-info {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .export-info h4 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .share-link {
+            background: #f8f9fa;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            word-break: break-all;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .planning {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .summary-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Planning Hebdomadaire</h1>
+            <div class="subtitle">Chargé(e) de Communication - Communauté de Communes Porte Océane du Limousin</div>
+        </div>
+        
+        <div class="planning">
+            <div class="day-card lundi">
+                <div class="day-title">
+                    LUNDI
+                    <span class="hours">7h</span>
+                </div>
+                <div class="mission priority-high">
+                    <div class="mission-time">1h</div>
+                    <div class="mission-text">Planification hebdomadaire et veille stratégique</div>
+                </div>
+                <div class="mission priority-high">
+                    <div class="mission-time">3h</div>
+                    <div class="mission-text">Création contenus réseaux sociaux</div>
+                </div>
+                <div class="mission priority-medium">
+                    <div class="mission-time">2h</div>
+                    <div class="mission-text">Gestion et animation site internet</div>
+                </div>
+                <div class="mission priority-normal">
+                    <div class="mission-time">1h</div>
+                    <div class="mission-text">Accueil téléphonique (support ponctuel)</div>
+                </div>
+            </div>
+            
+            <div class="day-card mardi">
+                <div class="day-title">
+                    MARDI
+                    <span class="hours">7h</span>
+                </div>
+                <div class="mission priority-high">
+                    <div class="mission-time">3h</div>
+                    <div class="mission-text">Création supports graphiques (Photoshop, InDesign)</div>
+                </div>
+                <div class="mission priority-medium">
+                    <div class="mission-time">2h</div>
+                    <div class="mission-text">Rédaction articles et communiqués de presse</div>
+                </div>
+                <div class="mission priority-high">
+                    <div class="mission-time">1h</div>
+                    <div class="mission-text">Coordination avec chef de service</div>
+                </div>
+                <div class="mission priority-normal">
+                    <div class="mission-time">1h</div>
+                    <div class="mission-text">Animation réseaux sociaux (interactions)</div>
+                </div>
+            </div>
+            
+            <div class="day-card mercredi">
+                <div class="day-title">
+                    MERCREDI
+                    <span class="hours">7h</span>
+                </div>
+                <div class="mission priority-high">
+                    <div class="mission-time">4h</div>
+                    <div class="mission-text">🏛️ Missions Cité du cuir (plan com, site web)</div>
+                </div>
+                <div class="mission priority-medium">
+                    <div class="mission-time">2h</div>
+                    <div class="mission-text">Élaboration journal interne</div>
+                </div>
+                <div class="mission priority-normal">
+                    <div class="mission-time">1h</div>
+                    <div class="mission-text">Communication interne RH (image employeur)</div>
+                </div>
+            </div>
+            
+            <div class="day-card jeudi">
+                <div class="day-title">
+                    JEUDI
+                    <span class="hours">7h</span>
+                </div>
+                <div class="mission priority-high">
+                    <div class="mission-time">3h</div>
+                    <div class="mission-text">Création contenus vidéos et visuels</div>
+                </div>
+                <div class="mission priority-medium">
+                    <div class="mission-time">2h</div>
+                    <div class="mission-text">Gestion et envoi newsletters</div>
+                </div>
+                <div class="mission priority-normal">
+                    <div class="mission-time">2h</div>
+                    <div class="mission-text">Valorisation équipements (Aqua-Récréatif, etc.)</div>
+                </div>
+            </div>
+            
+            <div class="day-card vendredi">
+                <div class="day-title">
+                    VENDREDI
+                    <span class="hours">7h</span>
+                </div>
+                <div class="mission priority-medium">
+                    <div class="mission-time">2h</div>
+                    <div class="mission-text">Finalisation et programmation publications</div>
+                </div>
+                <div class="mission priority-high">
+                    <div class="mission-time">2h</div>
+                    <div class="mission-text">Événements et relations presse</div>
+                </div>
+                <div class="mission priority-normal">
+                    <div class="mission-time">2h</div>
+                    <div class="mission-text">Bilan hebdomadaire et préparation</div>
+                </div>
+                <div class="mission priority-normal">
+                    <div class="mission-time">1h</div>
+                    <div class="mission-text">Veille concurrentielle et tendances</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="filterByPriority('all')">Toutes les missions</button>
+            <button class="btn btn-secondary" onclick="filterByPriority('high')">Priorité haute</button>
+            <button class="btn btn-secondary" onclick="filterByPriority('medium')">Priorité moyenne</button>
+            <button class="btn btn-primary" onclick="showExportModal()">📤 Partager</button>
+            <button class="btn btn-primary" onclick="printPlanning()">🖨️ Imprimer</button>
+        </div>
+        
+        <!-- Modal de partage -->
+        <div id="exportModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h3>📤 Partager le planning</h3>
+                <p>Ce planning peut être partagé de plusieurs façons avec vos supérieurs :</p>
+                
+                <div class="export-info">
+                    <h4>🔗 Lien direct</h4>
+                    <p>Copiez cette URL pour partager le planning interactif :</p>
+                    <div class="share-link">https://claude.ai/chat/[votre-conversation]</div>
+                    <small><em>* Remplacez par l'URL réelle de votre conversation Claude</em></small>
+                </div>
+                
+                <div class="export-info">
+                    <h4>📧 Par email</h4>
+                    <p>Vous pouvez :</p>
+                    <ul>
+                        <li>Faire une capture d'écran du planning</li>
+                        <li>Copier le lien de cette conversation</li>
+                        <li>Exporter en PDF via le bouton Imprimer</li>
+                    </ul>
+                </div>
+                
+                <div class="export-info">
+                    <h4>📱 Présentation</h4>
+                    <p>Mode plein écran idéal pour présenter sur écran ou tablette lors de réunions.</p>
+                </div>
+            </div>
+        </div>
+            <h3>📊 Synthèse Hebdomadaire</h3>
+            <div class="summary-stats">
+                <div class="stat">
+                    <div class="stat-number">35h</div>
+                    <div class="stat-label">Total hebdomadaire</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">4h</div>
+                    <div class="stat-label">Cité du cuir</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">8h</div>
+                    <div class="stat-label">Création contenus</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">6h</div>
+                    <div class="stat-label">Réseaux sociaux</div>
+                </div>
+            </div>
+        <div class="summary">
+            <h3>📊 Synthèse Hebdomadaire</h3>
+            <div class="summary-stats">
+                <div class="stat">
+                    <div class="stat-number">35h</div>
+                    <div class="stat-label">Total hebdomadaire</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">4h</div>
+                    <div class="stat-label">Cité du cuir</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">8h</div>
+                    <div class="stat-label">Création contenus</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">6h</div>
+                    <div class="stat-label">Réseaux sociaux</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function filterByPriority(priority) {
+            const missions = document.querySelectorAll('.mission');
+            const buttons = document.querySelectorAll('.btn-secondary, .btn[onclick*="filterByPriority"]');
+            
+            // Reset button styles
+            buttons.forEach(btn => {
+                btn.classList.remove('filter-active');
+                btn.classList.add('btn-secondary');
+                btn.classList.remove('btn-primary');
+            });
+            
+            // Set active button
+            event.target.classList.add('filter-active');
+            event.target.classList.remove('btn-secondary');
+            event.target.classList.add('btn-primary');
+            
+            missions.forEach(mission => {
+                if (priority === 'all') {
+                    mission.style.display = 'flex';
+                    mission.style.opacity = '1';
+                } else {
+                    if (mission.classList.contains('priority-' + priority)) {
+                        mission.style.display = 'flex';
+                        mission.style.opacity = '1';
+                        mission.style.transform = 'scale(1.02)';
+                        setTimeout(() => {
+                            mission.style.transform = 'scale(1)';
+                        }, 200);
+                    } else {
+                        mission.style.opacity = '0.3';
+                        mission.style.transform = 'scale(0.95)';
+                    }
+                }
+            });
+        }
+        
+        function showExportModal() {
+            document.getElementById('exportModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('exportModal').style.display = 'none';
+        }
+        
+        function printPlanning() {
+            window.print();
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('exportModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Add smooth transitions on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.day-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</html>
